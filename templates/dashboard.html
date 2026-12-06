@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-4">{{ current_user['role']|capitalize }} dashboard</h3>
+<div class="row g-3 mb-4">
+  {% for label,val in [('Properties', props|length),('Inspections', n_insp),('Reported issues', n_issues)] %}
+  <div class="col-md-4"><div class="card p-3"><div class="stat-label">{{ label }}</div><div class="stat">{{ val }}</div></div></div>{% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card p-3 h-100"><h6>Room-wise statistics</h6>
+    {% if room_stats %}<canvas id="roomChart" height="140"></canvas>{% else %}<p class="text-secondary">No inspections yet. <a href="{{ url_for('main.upload') }}">Start one</a>.</p>{% endif %}</div></div>
+  <div class="col-lg-5"><div class="card p-3 h-100"><h6>Recent inspections</h6>
+    <ul class="list-group list-group-flush">{% for i in recent %}
+    <li class="list-group-item px-0"><a href="{{ url_for('main.inspection', iid=i['id']) }}">{{ i['pname'] }} · {{ i['room'] }}</a><div class="small text-secondary">{{ i['created_at'][:16] }}</div></li>
+    {% else %}<li class="list-group-item px-0 text-secondary">Nothing yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h6>Comparison history</h6>
+    <ul class="list-group list-group-flush">{% for c in comps %}
+    <li class="list-group-item px-0"><a href="{{ url_for('main.comparison', cid=c['id']) }}">{{ c['pname'] }} · {{ c['room'] }}</a> <span class="small text-secondary">{{ c['change_percent'] }}% area differs · {{ c['created_at'][:10] }}</span></li>
+    {% else %}<li class="list-group-item px-0 text-secondary">No comparisons yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h6>Previous reports</h6>
+    <ul class="list-group list-group-flush">{% for r in reports %}
+    <li class="list-group-item px-0"><a href="{{ url_for('main.download_report', code=r['report_code']) }}">{{ r['report_code'] }}</a> · {{ r['room'] }} <span class="small text-secondary">{{ r['created_at'][:10] }}</span></li>
+    {% else %}<li class="list-group-item px-0 text-secondary">No reports yet.</li>{% endfor %}</ul></div></div>
+</div>{% endblock %}
+{% block scripts %}{% if room_stats %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const rs={{ room_stats|tojson }};
+new Chart(document.getElementById('roomChart'),{type:'bar',data:{labels:rs.map(r=>r.room),datasets:[
+{label:'Inspections',data:rs.map(r=>r.inspections),backgroundColor:'#818cf8'},{label:'Issues',data:rs.map(r=>r.issues),backgroundColor:'#f87171'}]},
+options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});</script>{% endif %}{% endblock %}

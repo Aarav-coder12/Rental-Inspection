@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+<div class="container py-5" style="max-width:480px"><div class="card p-4">
+<h3 class="mb-3">Create account</h3>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="mb-3"><label class="form-label">Full name</label><input name="name" class="form-control" minlength="2" required value="{{ form.get('name','') }}"></div>
+<div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required value="{{ form.get('email','') }}"></div>
+<div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" minlength="8" required pattern="(?=.*\d)(?=.*[A-Za-z]).{8,}" title="8+ characters with letters and numbers"></div>
+<div class="mb-3"><label class="form-label">I am a</label><select name="role" class="form-select" required>
+<option value="">Choose…</option><option value="tenant" {{ 'selected' if form.get('role')=='tenant' }}>Tenant</option><option value="landlord" {{ 'selected' if form.get('role')=='landlord' }}>Landlord</option></select></div>
+<button class="btn btn-brand w-100">Register</button></form>
+<p class="mt-3 mb-0 small">Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div></div>{% endblock %}

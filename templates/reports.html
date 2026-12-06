@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-4">Reports</h3><div class="card p-3"><table class="table mb-0"><thead><tr><th>Report ID</th><th>Property</th><th>Room</th><th>Created</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r['report_code'] }}</td><td>{{ r['pname'] }}</td><td>{{ r['room'] }}</td><td>{{ r['created_at'][:16] }}</td><td><a class="btn btn-sm btn-brand" href="{{ url_for('main.download_report', code=r['report_code']) }}">Download</a></td></tr>
+{% else %}<tr><td colspan="5" class="text-secondary">No reports generated yet. Open an inspection and click “Generate PDF report”.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

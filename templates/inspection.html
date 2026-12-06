@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+<h3 class="mb-0">{{ prop['name'] }} · {{ insp['room'] }}</h3>
+<form method="post" action="{{ url_for('main.make_report', iid=insp['id']) }}" data-loading><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-brand">⬇ Generate PDF report</button></form></div>
+<div class="disclaimer mb-3"><b>Model status:</b> {{ cv_notes|join(' ') }}</div>
+<div class="row g-3">
+<div class="col-lg-7"><div class="card p-3 img-frame"><img src="{{ url_for('main.uploaded', filename=annotated) }}" alt="Annotated room image">
+<div class="small text-secondary mt-2">Inspected {{ insp['created_at'][:16] }}. Boxes show flagged regions only.</div></div></div>
+<div class="col-lg-5"><div class="card p-3 mb-3"><h6>Summary</h6><p>{{ insp['summary'] }}</p>
+<div class="small"><b>Short summary:</b> {{ short }}</div>
+<div class="small"><b>Categories:</b> {{ insp['category_summary'] or '—' }}</div>
+<div class="small"><b>Keywords:</b> {{ insp['keywords'] or '—' }}</div></div></div></div>
+<div class="card p-3 mt-3"><h6>Observations — review each one</h6>
+{% for o in obs %}
+<div class="border rounded p-3 mb-2">
+<div class="d-flex justify-content-between flex-wrap gap-2"><div><b>#{{ loop.index }} {{ label_of(o['category']) }}</b>
+<span class="badge bg-secondary">score {{ '%.2f'|format(o['confidence']) }}</span>
+<span class="badge bg-{{ {'pending':'warning text-dark','confirmed':'success','rejected':'danger'}[o['status']] }}">{{ o['status'] }}</span></div>
+<form method="post" action="{{ url_for('main.review', oid=o['id']) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button name="status" value="confirmed" class="btn btn-sm btn-outline-success">Confirm</button>
+<button name="status" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+<button name="status" value="pending" class="btn btn-sm btn-outline-secondary">Reset</button></form></div>
+<p class="small text-secondary mb-0 mt-2">{{ o['description'] }}</p></div>
+{% else %}<p class="text-secondary mb-0">No observations were generated. This does not guarantee there are no defects.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-4">New inspection</h3>
+<div class="card p-4" style="max-width:720px">
+{% if not props %}<p class="text-secondary mb-0">You need a property first. {{ 'Add one on the Properties page.' if current_user['role']=='landlord' else 'Ask your landlord to assign you to a property.' }}</p>
+{% else %}
+<form method="post" enctype="multipart/form-data" data-loading>
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label">Property</label><select name="property_id" class="form-select" required>
+{% for p in props %}<option value="{{ p['id'] }}">{{ p['name'] }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label">Room</label><select name="room" class="form-select" required>
+{% for r in rooms %}<option>{{ r }}</option>{% endfor %}</select></div>
+<div class="col-12"><label class="form-label">Room image (JPG/PNG, max 10 MB)</label><input id="image" type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png" required>
+<img id="preview" class="img-fluid rounded mt-2 d-none" style="max-height:260px"></div>
+<div class="col-12"><label class="form-label">Notes (optional)</label><textarea name="notes" class="form-control" rows="2" maxlength="1000"></textarea></div>
+<div class="col-12"><div class="disclaimer">Analysis uses heuristic image processing (and a trained model only if one is installed). Results are candidates for review, not verified defects.</div></div>
+<div class="col-12"><button class="btn btn-brand">Upload &amp; analyse</button></div>
+</div></form>{% endif %}</div>{% endblock %}

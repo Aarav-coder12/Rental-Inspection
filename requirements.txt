@@ -1,0 +1,9 @@
+Flask>=3.0
+opencv-python-headless>=4.8
+numpy>=1.24
+Pillow>=10.0
+reportlab>=4.0
+# Optional (app works without them, see README):
+# ultralytics>=8.0      # YOLO custom weights
+# transformers>=4.40    # abstractive summaries
+# torch                 # needed by the two above

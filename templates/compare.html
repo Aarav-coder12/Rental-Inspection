@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-4">Before &amp; after comparison</h3>
+<div class="card p-4 mb-4" style="max-width:760px">
+{% if insps|length < 2 %}<p class="mb-0 text-secondary">You need at least two inspections of the same room.</p>{% else %}
+<form method="post" data-loading><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="row g-3">
+{% for name,label in [('before_id','Earlier inspection'),('after_id','Later inspection')] %}
+<div class="col-md-6"><label class="form-label">{{ label }}</label><select name="{{ name }}" class="form-select" required>
+<option value="">Choose…</option>{% for i in insps %}<option value="{{ i['id'] }}">{{ i['pname'] }} · {{ i['room'] }} · {{ i['created_at'][:16] }}</option>{% endfor %}</select></div>{% endfor %}
+<div class="col-12"><button class="btn btn-brand">Compare</button></div></div></form>{% endif %}</div>
+<div class="card p-3"><h6>History</h6><ul class="list-group list-group-flush">{% for c in history %}
+<li class="list-group-item px-0"><a href="{{ url_for('main.comparison', cid=c['id']) }}">{{ c['pname'] }} · {{ c['room'] }}</a> <span class="small text-secondary">{{ c['change_percent'] }}% differs · {{ c['created_at'][:16] }}</span></li>
+{% else %}<li class="list-group-item px-0 text-secondary">No comparisons yet.</li>{% endfor %}</ul></div>{% endblock %}

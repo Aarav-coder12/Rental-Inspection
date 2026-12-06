@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-4">Properties</h3>
+<div class="row g-3">
+{% if current_user['role']=='landlord' %}
+<div class="col-lg-4"><div class="card p-3"><h6>Add property</h6>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="mb-2"><label class="form-label">Name</label><input name="name" class="form-control" minlength="2" required></div>
+<div class="mb-2"><label class="form-label">Address</label><textarea name="address" class="form-control" minlength="5" required rows="2"></textarea></div>
+<div class="mb-3"><label class="form-label">Tenant email (optional)</label><input type="email" name="tenant_email" class="form-control"></div>
+<button class="btn btn-brand w-100">Add property</button></form></div></div>{% endif %}
+<div class="col-lg-{{ 8 if current_user['role']=='landlord' else 12 }}"><div class="card p-3">
+<table class="table align-middle mb-0"><thead><tr><th>Name</th><th>Address</th><th>Landlord</th><th>Tenant</th></tr></thead><tbody>
+{% for p in props %}<tr><td>{{ p['name'] }}</td><td>{{ p['address'] }}</td><td>{{ p['landlord_name'] }}</td>
+<td>{% if p['tenant_name'] %}{{ p['tenant_name'] }}{% elif current_user['role']=='landlord' %}
+<form method="post" action="{{ url_for('main.assign_tenant', pid=p['id']) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="email" name="tenant_email" class="form-control form-control-sm" placeholder="tenant email" required><button class="btn btn-sm btn-brand">Assign</button></form>
+{% else %}<span class="text-secondary">—</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="text-secondary">No properties {{ 'yet' if current_user['role']=='landlord' else 'assigned to you yet' }}.</td></tr>{% endfor %}
+</tbody></table></div></div></div>{% endblock %}

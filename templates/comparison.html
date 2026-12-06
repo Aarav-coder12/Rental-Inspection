@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-3">{{ a['room'] }} — comparison</h3>
+<div class="row g-3">
+<div class="col-md-4"><div class="card p-3 img-frame"><h6>Before · {{ b['created_at'][:10] }}</h6><img src="{{ url_for('main.uploaded', filename=b['image_path']) }}"></div></div>
+<div class="col-md-4"><div class="card p-3 img-frame"><h6>After · {{ a['created_at'][:10] }}</h6><img src="{{ url_for('main.uploaded', filename=a['image_path']) }}"></div></div>
+<div class="col-md-4"><div class="card p-3 img-frame"><h6>Possible visual changes</h6><img src="{{ url_for('main.uploaded', filename=c['diff_image_path']) }}"></div></div></div>
+<div class="card p-3 mt-3"><h6>Summary</h6><p class="mb-0">{{ c['summary'] }}</p></div>
+<div class="row g-3 mt-1">
+<div class="col-md-6"><div class="card p-3"><h6>Previously recorded issues</h6><ul class="mb-0">{% for o in bo %}<li>{{ label_of(o['category']) }} ({{ o['status'] }})</li>{% else %}<li class="text-secondary">None</li>{% endfor %}</ul></div></div>
+<div class="col-md-6"><div class="card p-3"><h6>Issues in later inspection</h6><ul class="mb-0">{% for o in ao %}<li>{{ label_of(o['category']) }} ({{ o['status'] }})</li>{% else %}<li class="text-secondary">None</li>{% endfor %}</ul></div></div></div>
+<div class="disclaimer mt-3">Highlighted regions are pixel differences, which can come from lighting, camera angle or moved objects. They do not prove damage, when it occurred, or who is responsible.</div>
+{% endblock %}

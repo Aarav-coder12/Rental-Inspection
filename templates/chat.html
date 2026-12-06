@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block content %}
+<h3 class="mb-3">Property assistant</h3>
+<p class="text-secondary">Answers come only from your saved inspection records.</p>
+<div class="chat-box mb-3" id="box"><div class="msg bot">Hi! Ask about your inspections, e.g. “Which room has the most issues?”</div></div>
+<div class="mb-2 d-flex flex-wrap gap-2">
+{% for q in ['Which room has the most issues?','What damage was detected in the bedroom?','Compare previous and current inspection','Summary of property condition'] %}
+<button class="btn btn-sm btn-outline-secondary sugg">{{ q }}</button>{% endfor %}</div>
+<form id="f" class="d-flex gap-2"><input id="q" class="form-control" maxlength="500" placeholder="Ask a question…" required><button class="btn btn-brand">Send</button></form>
+{% endblock %}
+{% block scripts %}<script>
+const box=document.getElementById('box'),q=document.getElementById('q');
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+async function ask(t){add(t,'user');try{const r=await fetch("{{ url_for('main.chat_ask') }}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':'{{ csrf_token }}'},body:JSON.stringify({question:t})});
+const j=await r.json();add(j.answer||j.error||'Error','bot');}catch(e){add('Network error, try again.','bot');}}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=q.value.trim();if(t){q.value='';ask(t);}});
+document.querySelectorAll('.sugg').forEach(b=>b.onclick=()=>ask(b.textContent));
+</script>{% endblock %}

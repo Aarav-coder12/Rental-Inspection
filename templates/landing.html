@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+<section class="hero"><div class="container text-center">
+  <h1>Transparent rental inspections,<br>backed by computer vision &amp; NLP</h1>
+  <p class="lead mt-3 mb-4 text-light">Create dated visual records of a property's condition, review automated observations, compare inspections and export professional PDF reports.</p>
+  <a href="{{ url_for('auth.register') }}" class="btn btn-brand btn-lg me-2">Get started</a>
+  <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">Log in</a>
+</div></section>
+<div class="container py-5"><div class="row g-4">
+  {% for icon,t,d in [('📷','Image analysis','Upload room photos; heuristic and model-based checks flag possible cracks and stains for review.'),('📝','Neutral reports','Factual descriptions that never assign blame to a tenant or landlord.'),('🔍','Before / after','Aligned image comparison highlights visual differences between two inspections.'),('💬','Property assistant','Ask questions answered strictly from your saved inspection records.')] %}
+  <div class="col-md-3"><div class="card p-4 h-100"><div class="feature-icon">{{ icon }}</div><h5 class="mt-2">{{ t }}</h5><p class="text-secondary mb-0">{{ d }}</p></div></div>
+  {% endfor %}</div>
+  <div class="disclaimer mt-5">Automated observations are <b>unverified</b> until a user reviews them. RentInspect AI cannot determine when damage occurred or who is responsible.</div>
+</div>{% endblock %}
